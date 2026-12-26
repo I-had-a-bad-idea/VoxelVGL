@@ -149,6 +149,9 @@ void Texture::load_image_into_buffer(VkPhysicalDevice physical_device, VkDevice 
     vk_check(vkQueueSubmit2(graphics_queue, 1, &onetime_SI, fence_onetime));
     vk_check(vkWaitForFences(device, 1, &fence_onetime, VK_TRUE, UINT64_MAX));
 
+    vmaDestroyBuffer(allocator, image_src_buffer, image_src_allocation);
+    vkFreeCommandBuffers(device, command_pool, 1, &cb_onetime);
+    vkDestroyFence(device, fence_onetime, nullptr);
 
     VkSamplerCreateInfo sampler_CI {
         .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,

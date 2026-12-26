@@ -80,14 +80,14 @@ void Renderer::render_scene(Scene& scene) {
     vk_check_swapchain(vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, image_acquired_semaphores[frame_index], VK_NULL_HANDLE, &image_index));
     // std::cout << "Waited for fence and qcquired next swapchain image\n";
     // Update shader data
-    shader_data.projection = glm::perspective(glm::radians(scene.fovy), (float)window_data.x / (float)window_data.y, scene.near_plane, scene.far_plane);
-    shader_data.projection[1][1] *= -1.0f;
+    shader_data->projection = glm::perspective(glm::radians(scene.fovy), (float)window_data.x / (float)window_data.y, scene.near_plane, scene.far_plane);
+    shader_data->projection[1][1] *= -1.0f;
     // shader_data.view = glm::translate(glm::mat4(1.0f), scene.cam_pos);
-    shader_data.view = scene.view_matrix();
+    shader_data->view = scene.view_matrix();
     // Update frustum in scene
-    scene.frustum = extract_frustum(shader_data.projection * shader_data.view);
+    scene.frustum = extract_frustum(shader_data->projection * shader_data->view);
 
-    shader_data.lightPos = glm::vec4(scene.light_pos, 0.0f);
+    shader_data->lightPos = glm::vec4(scene.light_pos, 0.0f);
     uint32_t object_index = 0;
     for (const auto& [shader, meshes] : scene.objects_by_mesh_by_shader) {
         for (const auto& [mesh, objects] : meshes) {
@@ -110,15 +110,15 @@ void Renderer::render_scene(Scene& scene) {
                     break;
                 }
 
-                shader_data.objects[object_index].model = object->model_matrix();
-                shader_data.objects[object_index].texture_index = object->material->albedo->descriptor_index;
-                shader_data.objects[object_index].selected = object->selected;
+                shader_data->objects[object_index].model = object->model_matrix();
+                shader_data->objects[object_index].texture_index = object->material->albedo->descriptor_index;
+                shader_data->objects[object_index].selected = object->selected;
                 ++object_index;
             }
         }
     }
 
-    memcpy(shader_data_buffers[frame_index].allocation_info.pMappedData, &shader_data, sizeof(ShaderData)); // Copy shader data over
+    memcpy(shader_data_buffers[frame_index].allocation_info.pMappedData, shader_data.get(), sizeof(ShaderData)); // Copy shader data over
     // std::cout << "Updated shader data\n";
     // Command buffer
     auto cb = command_buffers[frame_index];

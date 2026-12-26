@@ -17,6 +17,7 @@
 #include <cassert>
 #include <iostream>
 #include <array>
+#include <memory>
 
 #include "VGL/vk_check.hpp"
 #include "VGL/sdl.hpp"
@@ -210,7 +211,7 @@ private:
     VmaAllocation depth_image_allocation;
     VkImageView depth_image_view;
 
-    ShaderData shader_data {};
+    std::unique_ptr<ShaderData> shader_data {std::make_unique<ShaderData>()};
     std::array<ShaderDataBuffer, max_frames_in_flight> shader_data_buffers;
 
     std::array<VkFence, max_frames_in_flight> fences;

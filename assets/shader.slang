@@ -21,7 +21,7 @@ struct ShaderData {
     float4x4 projection;
     float4x4 view;
     float4 lightPos;
-    ObjectData objects[16276];
+    ObjectData objects[65536];
 };
 
 struct VSOutput {
